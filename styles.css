@@ -3532,3 +3532,42 @@ details.hh[open] + .hh{border-top-color:transparent}
 .accueil-compact.ecran-corps [data-bloc="portes"] .porte{background-color:transparent;
   -webkit-backdrop-filter:none;backdrop-filter:none}
 
+
+/* La lisibilité sur le ciel, décision de Jérôme du 24 décembre 2026. Les
+   couleurs d'alerte du thème clair sont faites pour un fond blanc : sur les
+   blocs bleus du plein ciel, les rafales descendaient à 1,2 de contraste. Le
+   plein ciel prend donc ses propres couleurs d'alerte, plus claires. Les blocs
+   deviennent plus opaques, pour qu'un nuage clair ne gêne plus la lecture. */
+.ecran-ciel{
+  --surface:rgb(var(--teinte-ciel, 14 24 40) / .86);
+  --etiquette-2:rgba(255,255,255,.92);
+  --etiquette-3:rgba(255,255,255,.84);
+  --attention:#FFDC9C;
+  --alerte-chaud:#FFD6B4;
+  --erreur:#FFD5CB;
+  --accent:#CFE7FC;
+  --pluie-texte:#CFE7FC;
+}
+.ecran-ciel .v-chaud{color:var(--alerte-chaud)}
+.ecran-ciel .porte .pastille{color:var(--etiquette);background:color-mix(in srgb, var(--ton) 10%, transparent)}
+.ecran-ciel .sem .c em{color:var(--etiquette)}
+.ecran-ciel .sg-mm{fill:var(--etiquette)}
+.sg-mm{font-size:12px}
+.ecran-ciel .sg-p{opacity:.8}
+/* Les titres posés directement sur le ciel, sans bloc derrière eux. */
+.ecran-ciel .section > h2,.ecran-ciel .tu-portee,.ecran-ciel .pied-ecran{color:var(--etiquette);
+  text-shadow:0 0 2px rgba(8,16,30,.75),0 1px 8px rgba(8,16,30,.65)}
+
+/* Les petits écrans et l'affichage agrandi. À 320 points, « Accueil » et
+   « À venir » se coupaient après une lettre, et la borne haute recouvrait la
+   barre des températures. */
+@media (max-width:359px){
+  .onglets{gap:var(--espace-xs);padding-left:calc(var(--espace-md) + var(--gauche));padding-right:calc(var(--espace-md) + var(--droite))}
+  .onglet-seg{padding:0 var(--espace-md)}
+  .onglet-seg span{font-size:var(--texte-appel);overflow:visible}
+  .sem .j{width:56px;padding-right:var(--espace-xs)}
+  .sem .c{width:40px;padding:0 var(--espace-xs)}
+  .sem .b{gap:var(--espace-xs)}
+  .sem .b b{width:34px}
+  .sem-piste{min-width:0}
+}

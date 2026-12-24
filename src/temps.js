@@ -127,7 +127,7 @@ export function clarteDe(ciel, p) {
 export function teinteBlocs(ciel, p) {
   const couv = Math.max(p.cumulus, p.nappe);
   let t = melangeRVB(ciel.hautRVB, [92, 102, 116], Math.min(1, couv * 0.7 + plombDe(p) * 0.3));
-  t = melangeRVB(t, [14, 24, 40], 0.36);
+  t = melangeRVB(t, [14, 24, 40], 0.5);
   return t.join(" ");
 }
 

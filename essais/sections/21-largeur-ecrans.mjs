@@ -29,6 +29,27 @@ export default async T => {
   }
   await onglet("accueil");
 
+  /* Constat du 24 décembre 2026 : à 320 points, les noms de la barre du bas se
+     coupaient après une lettre, et la borne haute d'une journée recouvrait la
+     barre des températures. */
+  const avant = pg.viewportSize();
+  await pg.setViewportSize({ width: 320, height: 700 });
+  await onglet("semaine");
+  await pg.waitForTimeout(400);
+  const etroit = await pg.evaluate(() => {
+    const noms = [...document.querySelectorAll(".onglet-seg")].map(b => {
+      const t = b.querySelector("span"), r = document.createRange(); r.selectNodeContents(t);
+      return r.getBoundingClientRect().right <= b.getBoundingClientRect().right && t.scrollWidth <= t.clientWidth + 1; });
+    const bornes = [...document.querySelectorAll(".sem-r")].map(r => {
+      const p = r.querySelector(".sem-piste"), x = r.querySelector(".sem-max");
+      return !p || !x || p.getBoundingClientRect().right <= x.getBoundingClientRect().left + 1; });
+    return { noms, bornes: bornes.filter(b => !b).length, jours: bornes.length };
+  });
+  ok("à 320 points, la barre du bas montre ses noms entiers et les bornes ne recouvrent rien",
+    etroit.noms.length === 2 && etroit.noms.every(Boolean) && etroit.jours > 0 && etroit.bornes === 0, JSON.stringify(etroit));
+  await pg.setViewportSize(avant);
+  await onglet("accueil");
+
   /* Audit du 1er octobre 2026, constat 4.8 : en paysage, les marges latérales
      de l'encoche. Chromium ne simule pas l'encoche ; le contrôle force les
      deux jetons à 47 points, la marge d'un iPhone récent, et mesure que les

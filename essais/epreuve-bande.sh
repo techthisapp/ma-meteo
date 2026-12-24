@@ -1952,6 +1952,12 @@ case "$N" in
   647) # Le ressenti du moment quitte l'accueil.
      perl -0pi -e 's/\? `<span class="bd-ressenti">, ressenti <b>\$\{Math\.round\(s\.res\[0\]\)\}°<\/b><\/span>` : ""/? "" : ""/' src/app.js
      ATTENDU="le ressenti du moment se lit à la suite des bornes du jour" ;;
+  648) # Les rafales reprennent l'orange foncé du fond blanc.
+     perl -0pi -e 's/--attention:#FFDC9C;/--attention:#8A5A00;/' styles.css
+     ATTENDU="les couleurs d.alerte atteignent 4,5 de contraste sur les blocs du plein ciel" ;;
+  649) # Les règles des petits écrans ne s'appliquent plus.
+     perl -0pi -e 's/\@media \(max-width:359px\)\{\n  \.onglets\{gap/\@media (max-width:1px){\n  .onglets{gap/' styles.css
+     ATTENDU="à 320 points, la barre du bas montre ses noms entiers et les bornes ne recouvrent rien" ;;
   *) echo "faute inconnue : $N"; exit 2 ;;
 esac
 

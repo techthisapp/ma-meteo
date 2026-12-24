@@ -184,11 +184,29 @@ export default async T => {
     /0\.5\)$/.test(recette.onglets) && recette.etiquette === "uppercase" && recette.court === "Prochaines heures",
     JSON.stringify(recette));
   ok("l'accueil en plein ciel porte des blocs teintés du ciel, sans bord, et un en-tête au lieu centré qui se réduit en une ligne au défilement",
-    verre.flou && /^rgba\(\d+, \d+, \d+, 0\.56\)$/.test(verre.fond) && verre.bord === "0px" && Math.abs(verre.centre) <= 8
+    verre.flou && /^rgba\(\d+, \d+, \d+, 0\.86\)$/.test(verre.fond) && verre.bord === "0px" && Math.abs(verre.centre) <= 8
     && verre.date === "none" && verre.ligneRepos === 0 && verre.titreRepos === 1 && verre.bouton
     && verre.lieuFixe && /^\d+° \| \S/.test(verre.ligne) && verre.ligneVue === 1 && verre.titreCache === 0 && verre.fondu
     && verre.chevauche.length === 0,
     JSON.stringify(verre));
+
+  /* Décision du 24 décembre 2026 : les textes d'alerte restent lisibles sur
+     les blocs du plein ciel, même devant un ciel clair. Le bloc se compose
+     ici sur le bleu pâle du bas du ciel. */
+  const alertes = await p3.evaluate(() => {
+    const lire = c => { const k = document.createElement("canvas").getContext("2d"); k.fillStyle = c; k.fillRect(0, 0, 1, 1); return [...k.getImageData(0, 0, 1, 1).data]; };
+    const lum = k => { const v = k.slice(0, 3).map(x => (x /= 255) <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+    const e = document.getElementById("ecran"), s = document.createElement("span"), b = document.createElement("span");
+    e.append(s, b); b.style.color = "var(--surface)";
+    const m = getComputedStyle(b).color.match(/[\d.]+/g).map(Number);
+    const fond = [0, 1, 2].map(i => m[i] * (m[3] ?? 1) + [187, 217, 238][i] * (1 - (m[3] ?? 1)));
+    const r = ["--attention", "--alerte-chaud", "--erreur", "--accent"].map(n => {
+      s.style.color = `var(${n})`; const a = lum(lire(getComputedStyle(s).color)), f = lum(fond);
+      return Number(((Math.max(a, f) + .05) / (Math.min(a, f) + .05)).toFixed(2)); });
+    s.remove(); b.remove(); return r;
+  });
+  ok("les couleurs d'alerte atteignent 4,5 de contraste sur les blocs du plein ciel",
+    alertes.every(c => c >= 4.5), JSON.stringify(alertes));
 
   /* Version 227 : « À venir » au format de l'accueil. Le même ciel fixe,
      l'en-tête réduit d'emblée, la liste sous lui, les blocs teintés, les
@@ -209,7 +227,7 @@ export default async T => {
   });
   ok("« À venir » prend le format de l'accueil : ciel fixe, en-tête réduit, blocs teintés, journées sans fond",
     avenir.ciel && /^\d+° \| \S/.test(avenir.ligne) && avenir.ligneVue === 1 && avenir.sous >= 4
-    && /^rgba\(\d+, \d+, \d+, 0\.56\)$/.test(avenir.fond) && /rgba\(0, 0, 0, 0\)|aucun/.test(avenir.jour),
+    && /^rgba\(\d+, \d+, \d+, 0\.86\)$/.test(avenir.fond) && /rgba\(0, 0, 0, 0\)|aucun/.test(avenir.jour),
     JSON.stringify(avenir));
   /* Version 230 : le mode pluie de « À venir ». La bascule passe aux
      barres des heures, au cumul et au risque, se garde dans les réglages, et
