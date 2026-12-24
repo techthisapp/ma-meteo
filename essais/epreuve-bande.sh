@@ -1973,6 +1973,9 @@ case "$N" in
   654) # « Demain » reprend son ancienne écriture.
      perl -0pi -e 's/h2:not\(\.titre-lu\)\{/h2.jamais{/' styles.css
      ATTENDU="« Jusqu'à minuit » et « Demain » ont la même écriture" ;;
+  655) # La minute d'une durée s'arrondit après le retrait des heures.
+     perl -0pi -e 's/const min = Math\.round\(s \/ 60\);\n  return `\$\{Math\.floor\(min \/ 60\)\} h \$\{deux\(min % 60\)\}`;/return `\${Math.floor(s \/ 3600)} h \${deux(Math.round((s % 3600) \/ 60))}`;/' src/horloge.js
+     ATTENDU="une durée proche de l'heure pleine passe à l'heure suivante" ;;
   *) echo "faute inconnue : $N"; exit 2 ;;
 esac
 

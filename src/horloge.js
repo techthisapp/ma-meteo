@@ -51,11 +51,10 @@ export const heureCle = () => cleHeure().slice(0, 13);
 export const nombreFr = v =>
   Math.abs(v) >= 10 ? Math.round(v).toString() : v.toFixed(1).replace(".", ",");
 
-// Une durée en secondes, écrite en heures et minutes.
+// Une durée en secondes, écrite en heures et minutes, arrondie à la minute avant le partage.
 export const hhmm = s => {
-  const h = Math.floor(s / 3600);
-  const m = Math.round((s % 3600) / 60);
-  return `${h} h ${deux(m)}`;
+  const min = Math.round(s / 60);
+  return `${Math.floor(min / 60)} h ${deux(min % 60)}`;
 };
 
 export const jourCourt = t =>
