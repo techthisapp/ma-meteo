@@ -100,7 +100,7 @@ case "$N" in
      perl -0pi -e 's/    const m = \/\^\(\.\*\?\)\(\?:, \|\\\. \)\(\.\*\)\$\/\.exec\(phrase\);/    const m = null;/' src/conseils.js
      ATTENDU="un conseil se lit en deux lignes, titre et précision, avec son chevron" ;;
   26) # Les conseils perdent leur destination.
-     perl -0pi -e 's/d = DESTINATIONS\[i\] \|\| null\) =>/d = null) =>/' src/conseils.js
+     perl -0pi -e 's/d = DESTINATIONS\[i\] \|\| null, sujet/d = null, sujet/' src/conseils.js
      ATTENDU="chaque conseil de l.accueil mène au détail qu.il décrit" ;;
   27) # La journée entière retombe dans la forme mécanique.
      perl -0pi -e 's/  if \(ha === 0 && hb === 23 && ja === jb/  if (false \&\& ha === 0 \&\& hb === 23 \&\& ja === jb/' src/conseils.js
@@ -1532,8 +1532,8 @@ case "$N" in
      perl -0pi -e 's/\]\.filter\(x => x\[1\] !== "—"\) : \[\];/] : [];/' src/app.js
      ATTENDU="une valeur absente de la source ne s.écrit pas zéro" ;;
   501) # L'accueil compact garde les tuiles dehors.
-     perl -0pi -e 's/\+ \(compact \? "" : tuilesHTML\), true\);/+ tuilesHTML, true);/' src/app.js
-     ATTENDU="l.accueil compact replie les tuiles" ;;
+     perl -0pi -e 's/\+ \(compact \|\| large \? "" : tuilesHTML\), true\);/+ tuilesHTML, true);/' src/app.js
+     ATTENDU="l.accueil compact montre les mesures en petit" ;;
   502) # Le choix de la présentation ne se garde pas.
      perl -0pi -e 's/          Reglages\.poserAccueilCompact\(b\.dataset\.presentation\);\n//' src/vues/feuilles.js
      ATTENDU="la présentation de l.accueil se choisit dans les réglages" ;;
@@ -1958,6 +1958,21 @@ case "$N" in
   649) # Les règles des petits écrans ne s'appliquent plus.
      perl -0pi -e 's/\@media \(max-width:359px\)\{\n  \.onglets\{gap/\@media (max-width:1px){\n  .onglets{gap/' styles.css
      ATTENDU="à 320 points, la barre du bas montre ses noms entiers et les bornes ne recouvrent rien" ;;
+  650) # La phrase sous les heures répète les conseils.
+     perl -0pi -e 's/new Date\(\), \[\.\.\.lJour, \.\.\.lSuite\]\)/new Date())/' src/app.js
+     ATTENDU="la phrase sous les heures ne répète pas la pluie ni les rafales déjà annoncées en dessous" ;;
+  651) # Un conseil qui ne couvre qu'une partie de la pluie suffit à la taire.
+     perl -0pi -e 's/for \(let k = a; k <= b; k\+\+\) \{\n      if \(!dits/for (let k = a; k <= a; k++) {\n      if (!dits/' src/bande.js
+     ATTENDU="la phrase sous les heures ne répète pas la pluie ni les rafales déjà annoncées en dessous" ;;
+  652) # L'accueil reste sur une colonne sur un écran large.
+     perl -0pi -e 's/\.colonnes\{display:grid;/.colonnes{display:block;/' styles.css
+     ATTENDU="à partir de 1 000 points de large, l'accueil se range sur deux colonnes" ;;
+  653) # Le passage du seuil ne refait plus l'écran.
+     perl -0pi -e 's/if \(onglet === "accueil"\) rafraichir\(\); \}\);\n\nfunction ecranAccueil/});\n\nfunction ecranAccueil/' src/app.js
+     ATTENDU="à partir de 1 000 points de large, l'accueil se range sur deux colonnes" ;;
+  654) # « Demain » reprend son ancienne écriture.
+     perl -0pi -e 's/h2:not\(\.titre-lu\)\{/h2.jamais{/' styles.css
+     ATTENDU="« Jusqu'à minuit » et « Demain » ont la même écriture" ;;
   *) echo "faute inconnue : $N"; exit 2 ;;
 esac
 

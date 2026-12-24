@@ -587,6 +587,11 @@ function prochainAstre() {
    respire », la tuile de l'eau comprise. */
 const TUILE_VERS = { air: "voir l'air qu'on respire", eau: "voir l'eau" };
 
+/* La largeur à partir de laquelle l'accueil passe sur deux colonnes, la même
+   que dans la feuille de style ; franchir le seuil refait l'écran. */
+const ECRAN_LARGE = window.matchMedia("(min-width:1000px)");
+ECRAN_LARGE.addEventListener("change", () => { if (onglet === "accueil") rafraichir(); });
+
 function ecranAccueil() {
   const g = Reglages.lire();
   const c = P.chargeCourante();
@@ -983,8 +988,16 @@ function ecranAccueil() {
           + `</div>` : "");
     /* L'accueil compact se resserre aussi par le style, version 205 : la
        pluie de l'heure sans sa phrase ni sa légende, les portes en liste. */
+    /* Deux colonnes sur un écran large, version 241, constat M6 de l'audit du
+       24 décembre 2026, choix de Jérôme : à gauche la pluie de l'heure, la
+       bande, « À retenir » et demain ; à droite les mesures et les portes. Le
+       document s'écrit dans l'ordre des colonnes, pour que le clavier et le
+       lecteur d'écran suivent ce que l'œil lit. La vigilance reste au-dessus,
+       sur toute la largeur. */
+    const large = ECRAN_LARGE.matches;
     corps += `<div class="ecran-corps${compact ? " accueil-compact" : ""}">`
       + panneauVigilance()
+      + (large ? `<div class="colonnes"><div class="colonne">` : "")
       + panneauPluieProche()
       /* Sous les avis urgents, la bande horaire, puis les conseils du jour,
          puis les tuiles des paramètres : l'ordre du second dessin, jalon 11,
@@ -999,10 +1012,10 @@ function ecranAccueil() {
         (Reglages.heuresAccueil() === "moments" && s
           ? `<div class="carte bande bande-moments" id="bande"><div class="bande-tete"><h3>Les 24 prochaines heures</h3></div>`
             + `${moments(s)}${Bande.toutesLesHeures()}</div>`
-          : Bande.bandeHoraire(s, g))
+          : Bande.bandeHoraire(s, g, new Date(), [...lJour, ...lSuite]))
         + (lJour.length ? `<div class="carte retenir">`
           + `<div class="conseils">${conseilsHTML(lJour)}</div></div>` : "")
-        + (compact ? "" : tuilesHTML), true);
+        + (compact || large ? "" : tuilesHTML), true);
 
     /* La table des moments couvre exactement les vingt-quatre heures qui
        viennent, tranche par tranche. Elle s'appelait « la journée qui vient »,
@@ -1013,7 +1026,9 @@ function ecranAccueil() {
     const suiteHTML = bloc("suite", titreJours(lSuite), lSuite.length
       ? `<div class="carte retenir"><div class="conseils">${conseilsHTML(lSuite)}</div></div>`
       : "");
-    corps += compact
+    const mesuresLarges = `</div><div class="colonne">`
+      + (tuilesHTML ? `<div class="section" data-bloc="jour">${tuilesHTML}</div>` : "");
+    corps += (compact && large ? `</div><div class="colonne">` : "") + (compact
       /* Les mesures restent visibles en petit, version 208, choix de Jérôme
          du 16 octobre 2026 : une grille de valeurs clés, et un appui les
          agrandit en tuiles complètes, avec les conseils de demain. */
@@ -1028,9 +1043,10 @@ function ecranAccueil() {
         + `<span class="mm-plus"><span class="mm-ouvrir">Mesures du jour${suiteHTML ? ` et ${esc(titreJours(lSuite).toLowerCase())}` : ""}</span>`
         + `<span class="mm-fermer">Réduire</span>${ico("chevron_bas", "mm-chev")}</span></summary>`
         + `${tuilesHTML}${suiteHTML}</details>` : "")
-      : suiteHTML;
+      : suiteHTML + (large ? mesuresLarges : ""));
 
-    corps += `<div class="section" data-bloc="portes">${portesHTML}</div>`;
+    corps += `<div class="section" data-bloc="portes">${portesHTML}</div>`
+      + (large ? `</div></div>` : "");
 
     const lecture = Vig.etatLecture();
     /* La source passe dans les réglages, jalon 20 ; le pied ne garde que la

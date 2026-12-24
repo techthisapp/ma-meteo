@@ -50,6 +50,37 @@ export default async T => {
   await pg.setViewportSize(avant);
   await onglet("accueil");
 
+  /* Version 241, constats M6 et M7 de l'audit du 24 décembre 2026 : l'accueil
+     sur deux colonnes à partir de 1 000 points, le même document qu'avant en
+     dessous, et une seule écriture pour les titres posés sur le ciel. */
+  const colonnes = async largeur => {
+    await pg.setViewportSize({ width: largeur, height: 800 });
+    await pg.waitForTimeout(700);
+    return pg.evaluate(() => {
+      const r = q => document.querySelector(`#ecran ${q}`)?.getBoundingClientRect();
+      const bande = r("#bande"), retenir = r('[data-bloc="jour"] .retenir'), demain = r('[data-bloc="suite"]');
+      const tuiles = r(".tuiles"), portes = r(".portes");
+      const blocs = [...document.querySelectorAll("#ecran #bande, #ecran .tuiles, #ecran [data-bloc=suite], #ecran .portes")]
+        .map(e => e.id || e.dataset.bloc || e.classList[e.classList.length - 1]).join();
+      return { deux: tuiles.left > bande.right, blocs,
+        gauche: [bande, retenir, demain].every(b => Math.abs(b.left - bande.left) < 2),
+        droite: Math.abs(tuiles.left - portes.left) < 2, bord: Math.round(portes.right), centre: Math.round((bande.left + portes.right) / 2),
+        debord: document.getElementById("ecran").scrollWidth - document.getElementById("ecran").clientWidth };
+    });
+  };
+  const cote = { l1280: await colonnes(1280), l1000: await colonnes(1000), l999: await colonnes(999) };
+  ok("à partir de 1 000 points de large, l'accueil se range sur deux colonnes",
+    [cote.l1280, cote.l1000].every(c => c.deux && c.gauche && c.droite && c.debord <= 1 && c.blocs === "bande,suite,tuiles,portes")
+    && Math.abs(cote.l1280.centre - 640) <= 1 && cote.l1000.bord <= 1000
+    && !cote.l999.deux && cote.l999.blocs === "bande,tuiles,suite,portes", JSON.stringify(cote));
+  await pg.setViewportSize(avant);
+  await pg.waitForTimeout(500);
+  const titres = await pg.evaluate(() => [".tu-portee", '[data-bloc="suite"] > h2'].map(q => {
+    const e = document.querySelector(`#ecran ${q}`), c = getComputedStyle(e);
+    return [c.fontSize, c.fontWeight, c.letterSpacing, c.textTransform, c.color, c.paddingLeft, Math.round(e.getBoundingClientRect().left)].join(" ");
+  }));
+  ok("« Jusqu'à minuit » et « Demain » ont la même écriture", titres[0] === titres[1] && /uppercase/.test(titres[0]), titres.join(" | "));
+
   /* Audit du 1er octobre 2026, constat 4.8 : en paysage, les marges latérales
      de l'encoche. Chromium ne simule pas l'encoche ; le contrôle force les
      deux jetons à 47 points, la marge d'un iPhone récent, et mesure que les

@@ -35,8 +35,9 @@ export default async T => {
   ok("rien ne s'écrit pour dire qu'il n'y a rien",
     !/aucune lame|rien à signaler|pas de pluie/i.test(cj.join(" ")), cj.join(" | "));
   /* La page se lit en échelle de temps : trois blocs, du plus proche au plus
-     lointain, chacun répondant à une question distincte. */
-  const blocs = await pg.locator("#ecran .section[data-bloc] h2").allInnerTexts();
+     lointain, chacun répondant à une question distincte. Le
+     texte se lit dans le document : les petites capitales sont de l'affichage. */
+  const blocs = await pg.locator("#ecran .section[data-bloc] h2").allTextContents();
   /* Depuis la version 195, les vingt-quatre heures n'ont plus leur bloc :
      la table des moments remplace la bande, au choix, dans le jour. */
   ok("l'accueil se lit en deux blocs de temps, le jour et la suite",

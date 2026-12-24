@@ -1606,4 +1606,25 @@ export default async T => {
     && bandeDit.phrase === "Pluie cet après-midi de 15 h à 18 h, 0,6 mm, rafales jusqu'à 55 km/h cet après-midi."
     && bandeDit.sechePhrase === null,
     `${bandeDit.phrase} | ${bandeDit.sechePhrase}`);
+
+  /* Version 241, constat M5 de l'audit du 24 décembre 2026 : la phrase ne
+     répète pas ce que « À retenir » ou « Demain » annonce aux mêmes heures. */
+  const redite = await pg.evaluate(async () => {
+    const B = await import("/src/bande.js"), C = await import("/src/conseils.js"), P = await import("/src/previsions.js");
+    const propre = t => t && t.replace(/[\u00A0\u202F]/g, " ");
+    const heure = Array.from({ length: 24 }, (_, k) => (9 + k) % 24);
+    const s = { n: 24, heure, mm: heure.map(h => (h >= 15 && h <= 17 ? 1 : 0)), raf: heure.map(h => (h === 16 ? 55 : 20)) };
+    const pluie = { sujet: "pluie", de: 6, jusqua: 8 }, courte = { sujet: "pluie", de: 6, jusqua: 7 };
+    const vent = { sujet: "rafales", de: 7, jusqua: 7 };
+    const dit = d => propre(B.phraseBande(s, 24, d));
+    const vrais = C.conseils(P.serieHoraire(0, 24 - new Date().getHours(), 1), {});
+    return { rien: dit([]), pluie: dit([pluie]), courte: dit([courte]), vent: dit([vent]), tout: dit([pluie, vent]),
+      autre: dit([{ sujet: null, de: 0, jusqua: 23 }]), sujets: vrais.map(c => c.sujet).filter(Boolean).join(),
+      ecran: propre(document.querySelector("#ecran .bande-phrase")?.textContent || "") };
+  });
+  const TOUTE = "Pluie cet après-midi de 15 h à 18 h, 3,0 mm, rafales jusqu'à 55 km/h cet après-midi.";
+  ok("la phrase sous les heures ne répète pas la pluie ni les rafales déjà annoncées en dessous",
+    redite.rien === TOUTE && redite.courte === TOUTE && redite.autre === TOUTE
+    && redite.pluie === "Rafales jusqu'à 55 km/h cet après-midi." && redite.vent === "Pluie cet après-midi de 15 h à 18 h, 3,0 mm."
+    && redite.tout === null && redite.sujets === "rafales" && redite.ecran === "", JSON.stringify(redite));
 };

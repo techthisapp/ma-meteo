@@ -100,10 +100,12 @@ export function conseils(s, g) {
      de son événement. `de` et `jusqua` gardent cette plage, comptée depuis
      maintenant : la page ouverte par le conseil s'y cale et la met en avant,
      version 233. */
-  const dire = (i, grav, k, t, d = DESTINATIONS[i] || null) => {
+  /* `sujet` nomme ce que la ligne annonce avec ses heures, la pluie ou les
+     rafales : la phrase sous la bande horaire ne le répète pas, version 241. */
+  const dire = (i, grav, k, t, d = DESTINATIONS[i] || null, sujet = null) => {
     const [a, b] = Array.isArray(k) ? k : [k, k];
     lignes.push({ i, g: grav, h: decalage + b + 1, j: jDe(Math.min(b, s.n - 1)), t, d,
-      de: decalage + a, jusqua: decalage + b });
+      de: decalage + a, jusqua: decalage + b, sujet });
   };
   const plagesCode = codes => plagesDe(s.n, k => codes.includes(s.code[k]));
 
@@ -122,7 +124,7 @@ export function conseils(s, g) {
     }, 0);
     dire("neige", 9.5, [ne[0][0], ne[ne.length - 1][1]],
       `Neige annoncée ${plage(ne[0][0], ne[ne.length - 1][1])}`
-      + (mmNe >= SEUILS.lame ? `, ${nombreFr(mmNe)} mm attendus.` : "."));
+      + (mmNe >= SEUILS.lame ? `, ${nombreFr(mmNe)} mm attendus.` : "."), DESTINATIONS.neige, "pluie");
   }
 
   /* 3. La pluie. Elle ne parle que s'il en tombe, ou si les deux modèles ne
@@ -142,7 +144,8 @@ export function conseils(s, g) {
   } else if (pl.length && !ne.length) {
     dire("goutte", 9, [pl[0][0], pl[pl.length - 1][1]],
       `Pluie ${pl.length > 1 ? "par intervalles " : ""}`
-      + `${plage(pl[0][0], pl[pl.length - 1][1])}, ${nombreFr(tot)} mm attendus.`);
+      + `${plage(pl[0][0], pl[pl.length - 1][1])}, ${nombreFr(tot)} mm attendus.`,
+      DESTINATIONS.goutte, "pluie");
   } else if (!pl.length && !ne.length) {
     /* Sans lame annoncée, un risque fort mérite encore une ligne : c'est une
        information, alors qu'un risque de cinq pour cent n'en est pas une. */
@@ -175,7 +178,7 @@ export function conseils(s, g) {
   if (gv.length) {
     dire("vent", 5, [gv[0][0], gv[gv.length - 1][1]],
       `Rafales à ${Math.round(Math.max(...s.raf))} km/h `
-      + `${plage(gv[0][0], gv[gv.length - 1][1])}.`);
+      + `${plage(gv[0][0], gv[gv.length - 1][1])}.`, DESTINATIONS.vent, "rafales");
   }
 
   /* 7. La chaleur, et 8. le renversement de température. Les deux se décident

@@ -457,6 +457,14 @@ Un seul en-tête de section, « À retenir », réunit les conseils des vingt-qu
 heures et les alertes qui viennent au-delà. Trois en-têtes pour trois cartes
 d'une ligne coûtaient un tiers de la hauteur sans rien porter de plus.
 
+À partir de 1 000 points de large, l'accueil passe sur deux colonnes : à gauche
+la pluie de l'heure, les heures, « À retenir » et demain ; à droite les mesures
+et les portes. Le contenu est borné à 1 040 points. Les autres écrans restent
+bornés à 640 points.
+
+Les titres posés sur le ciel, « Jusqu'à minuit » et « Demain », ont la même
+écriture : petites capitales, demi-gras, taille de légende.
+
 La vigilance n'a pas d'en-tête : c'est un accès, non une information.
 
 Le titre d'écran remonte contre la barre de tête. Vingt points de vide sous une

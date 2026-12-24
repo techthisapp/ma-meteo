@@ -52,12 +52,24 @@ const momentDe = h => h < 6 ? "cette nuit" : h < 12 ? "ce matin"
   : h < 18 ? "cet après-midi" : "ce soir";
 
 /* La phrase sous la bande : la première plage de pluie, puis les rafales
-   quand elles atteignent cinquante kilomètres par heure. Rien quand la journée
-   n'a rien à dire. */
-export function phraseBande(s, n = Math.min(HEURES, s.n)) {
+   quand elles atteignent le seuil partagé. Rien quand la journée n'a rien à
+   dire.
+
+   `dits` porte les conseils affichés sous la bande, « À retenir » et « Demain ».
+   Depuis la version 241, constat M5 de l'audit du 24 décembre 2026, la phrase
+   ne répète plus la pluie ni les rafales que ces conseils annoncent aux mêmes
+   heures. Un conseil masqué par la limite de trois lignes n'y figure pas : la
+   phrase reste alors seule à donner l'information. */
+export function phraseBande(s, n = Math.min(HEURES, s.n), dits = []) {
   const parties = [];
+  const dejaDit = (sujet, a, b = a) => {
+    for (let k = a; k <= b; k++) {
+      if (!dits.some(c => c.sujet === sujet && c.de <= k && c.jusqua >= k)) return false;
+    }
+    return true;
+  };
   const [plage] = plagesDePluie(s, n);
-  if (plage) {
+  if (plage && !dejaDit("pluie", ...plage)) {
     const [a, b] = plage;
     const mm = s.mm.slice(a, b + 1).reduce((x, y) => x + (y ?? 0), 0);
     const fin = (s.heure[b] + 1) % 24;
@@ -72,7 +84,7 @@ export function phraseBande(s, n = Math.min(HEURES, s.n)) {
   }
   let kMax = -1;
   for (let k = 0; k < n; k++) if (kMax < 0 || s.raf[k] > s.raf[kMax]) kMax = k;
-  if (kMax >= 0 && s.raf[kMax] >= SEUIL_RAFALES) {
+  if (kMax >= 0 && s.raf[kMax] >= SEUIL_RAFALES && !dejaDit("rafales", kMax)) {
     parties.push(`${parties.length ? "rafales" : "Rafales"} jusqu'à ${Math.round(s.raf[kMax])} km/h `
       + momentDe(s.heure[kMax]));
   }
@@ -108,7 +120,7 @@ const hm = d => heureMinute(d);
 export const toutesLesHeures = () =>
   `<button type="button" class="bande-plus" data-temps><span>Toutes les heures</span>${ico("chevron", "bande-chev")}</button>`;
 
-export function bandeHoraire(s, g, maintenant = new Date()) {
+export function bandeHoraire(s, g, maintenant = new Date(), dits = []) {
   if (!s) return "";
   const n = Math.min(HEURES, s.n);
   const depart = new Date(maintenant);
@@ -189,7 +201,7 @@ export function bandeHoraire(s, g, maintenant = new Date()) {
   const html = `<div class="bande-ligne">${haut.join("")}</div>`
     + trait + `<div class="bande-ligne">${bas.join("")}</div>`;
 
-  const phrase = phraseBande(s, n);
+  const phrase = phraseBande(s, n, dits);
   return `<div class="carte bande" id="bande">`
     /* En plein ciel, l'étiquette courte de la maquette, version 210 : en
        petites capitales, la longue passait sur deux lignes. */
