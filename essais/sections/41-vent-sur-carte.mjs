@@ -151,12 +151,21 @@ export default async T => {
       const lu = window.__encreVent;
       const dodo = m => new Promise(r => setTimeout(r, m));
       const avant = await lu();
-      document.getElementById("caToile").dispatchEvent(new KeyboardEvent("keydown", { key: "+", bubbles: true }));
-      /* L'encre est relevée plusieurs fois de suite : le creux tombe quelque part
-         dans les images qui suivent le changement de vue, et le guetter à un
-         instant fixe reviendrait à jouer contre l'horloge. */
+      /* L'encre se relève à la fin de l'image même qui efface la toile. Des
+         relevés répétés après coup manquaient le creux sur une machine chargée,
+         les particules ayant déjà repeint, version 242. */
       let creux = Infinity;
-      for (let k = 0; k < 24; k++) { creux = Math.min(creux, await lu()); await dodo(8); }
+      const releves = [];
+      const c = document.getElementById("caToileVent").getContext("2d");
+      const effacer = c.clearRect;
+      c.clearRect = function (...a) {
+        effacer.apply(this, a);
+        releves.push(Promise.resolve().then(lu).then(n => { creux = Math.min(creux, n); }));
+      };
+      document.getElementById("caToile").dispatchEvent(new KeyboardEvent("keydown", { key: "+", bubbles: true }));
+      for (let k = 0; k < 100 && !releves.length; k++) await dodo(50);
+      await Promise.all(releves);
+      delete c.clearRect;
       await dodo(900);
       const apres = await lu();
       if (!(creux < avant / 4)) return `${avant} avant, creux à ${creux}`;

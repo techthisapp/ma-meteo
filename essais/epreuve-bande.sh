@@ -1985,6 +1985,9 @@ case "$N" in
   660) # La publication de la vigilance suit l'horloge du téléphone.
      perl -0pi -e 's/poseeParis\(t, h, j\)\.getTime\(\)/new Date(t).setHours(h + 24 * j, 0, 0, 0)/' src/vigilance.js
      ATTENDU="les bornes de publication de la vigilance sont à l'heure de Paris" ;;
+  661) # Un changement de cadrage laisse les traînées du vent.
+     perl -0pi -e 's/    ctx\.clearRect\(0, 0, l, h\);\n    vuePrecedente = cle;/    vuePrecedente = cle;/' src/vent.js
+     ATTENDU="un changement de cadrage efface les traînées" ;;
   *) echo "faute inconnue : $N"; exit 2 ;;
 esac
 

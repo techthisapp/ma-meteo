@@ -19,13 +19,18 @@ export default async T => {
     await brancherRoutes(c);
     const p = await c.newPage();
     const ecrans = {};
-    /* Un plafond large : sous la charge de la suite, la porte de l'air paraît
-       après les autres, et un écran lu trop tôt semblerait différent. */
     const prendre = async nom => {
       await reposer(p, 10000);
-      ecrans[nom] = await p.evaluate(() => document.getElementById("ecran").innerText);
+      const texte = () => p.evaluate(() => document.getElementById("ecran").innerText);
+      /* L'écran est lu quand deux lectures à une seconde d'écart concordent. */
+      let avant = null, lu = await texte();
+      for (let k = 0; k < 15 && lu !== avant; k++) { await p.waitForTimeout(1000); avant = lu; lu = await texte(); }
+      ecrans[nom] = lu;
     };
     await ouvrirPage(p, RACINE_HTTP);
+    /* La porte de l'air paraît la dernière : la réponse est déjà reçue quand
+       l'écran se refait, et une machine lente se lisait entre les deux. */
+    await p.waitForFunction(() => /^Air$/m.test(document.getElementById("ecran").innerText), null, { timeout: 20000 }).catch(() => {});
     await prendre("accueil");
     await p.locator('[data-onglet="ciel"]').click();
     for (const quel of ["soleil", "lune", "etoiles"]) {
