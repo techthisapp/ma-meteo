@@ -2,7 +2,7 @@
    réponse d'API : une prévision périmée servie sans le dire vaut moins qu'un
    message d'indisponibilité. */
 
-const VERSION = "ma-meteo-v242";
+const VERSION = "ma-meteo-v243";
 const DELAI_RESEAU = 3000;
 const COQUE = [
   "./",
@@ -125,10 +125,16 @@ self.addEventListener("install", ev => {
   );
 });
 
+/* Les copies des versions passées s'effacent. Le navigateur range dans le même
+   espace les copies de toutes les applications de techthisapp.github.io : seules
+   celles de Ma météo, reconnues à leur préfixe, sont concernées. Jusqu'à la
+   version 241, chaque mise à jour effaçait aussi celles des autres. Revue de
+   sécurité du 25 décembre 2026. */
+const PREFIXE = "ma-meteo-";
 self.addEventListener("activate", ev => {
   ev.waitUntil(
     caches.keys()
-      .then(l => Promise.all(l.filter(k => k !== VERSION).map(k => caches.delete(k))))
+      .then(l => Promise.all(l.filter(k => k.startsWith(PREFIXE) && k !== VERSION).map(k => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });

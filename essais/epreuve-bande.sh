@@ -1976,6 +1976,12 @@ case "$N" in
   655) # La minute d'une durée s'arrondit après le retrait des heures.
      perl -0pi -e 's/const min = Math\.round\(s \/ 60\);\n  return `\$\{Math\.floor\(min \/ 60\)\} h \$\{deux\(min % 60\)\}`;/return `\${Math.floor(s \/ 3600)} h \${deux(Math.round((s % 3600) \/ 60))}`;/' src/horloge.js
      ATTENDU="une durée proche de l'heure pleine passe à l'heure suivante" ;;
+  656) # L'agent de service efface de nouveau les copies des autres applications.
+     perl -0pi -e 's/k\.startsWith\(PREFIXE\) && k !== VERSION/k !== VERSION/' sw.js
+     ATTENDU="une nouvelle version efface les anciennes copies de Ma météo et laisse celles des autres applications" ;;
+  657) # Les copies des versions passées ne s'effacent plus.
+     perl -0pi -e 's/k\.startsWith\(PREFIXE\) && k !== VERSION/false/' sw.js
+     ATTENDU="une nouvelle version efface les anciennes copies de Ma météo et laisse celles des autres applications" ;;
   658) # L'heure courante se lit à l'horloge du téléphone.
      perl -0pi -e 's/export const heureParis = \(d = new Date\(\)\) => murParis\(d\)\[3\];/export const heureParis = (d = new Date()) => d.getHours();/' src/horloge.js
      ATTENDU="un téléphone réglé à Montréal ou à Tokyo lit les mêmes écrans qu'à Paris" ;;
