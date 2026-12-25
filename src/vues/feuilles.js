@@ -1,7 +1,7 @@
 /* Les feuilles de l'accueil : parapluie, activités, air, beau temps, ressenti, réglages. Découpé de src/vues.js le 2 octobre 2026,
    docs/plan-decoupage-vues.md. */
 
-import { nombreFr, heureTxt, jourLong, esc } from "../horloge.js";
+import { nombreFr, heureTxt, jourLong, esc, cleJour, heureParis, dateParis } from "../horloge.js";
 import * as P from "../previsions.js";
 import { ico, icoCiel } from "../icones.js";
 import { moments } from "../ecritures.js";
@@ -22,7 +22,7 @@ import { rangees, valeur, aide } from "./communs.js";
 function etatCle() {
   if (!Reglages.clePiaf()) return "aucune";
   const fin = Reglages.expirationCle();
-  return fin ? `valable jusqu'au ${new Date(fin).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}`
+  return fin ? `valable jusqu'au ${dateParis(new Date(fin), { day: "numeric", month: "long", year: "numeric" })}`
     : "enregistrée";
 }
 
@@ -94,10 +94,8 @@ function telechargerIcs(texte, nom) {
 /* Le jour d'un jeton, dit comme on le dirait. La clé du jour se construit en
    heure locale : `toISOString` bascule sur l'UTC et nommerait la veille passé
    vingt-deux heures en été. */
-const cleLocale = (d = new Date()) => `${d.getFullYear()}-`
-  + `${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
-const jourDit = j => (j === cleLocale() ? "aujourd'hui" : jourLong(j));
+const jourDit = j => (j === cleJour(new Date()) ? "aujourd'hui" : jourLong(j));
 
 export function vueParapluie(ctx, rendre, majEtat) {
   const j = ctx.jeton;
@@ -581,8 +579,7 @@ export function vueReglages(ctx, rendre, majEtat) {
     ["Vigilance, pluie dans l'heure", (() => {
       const l = Vig.etatLecture();
       if (!l.muette) return "Météo-France";
-      return `Météo-France ; vigilance non lue${l.depuis ? ` depuis le ${l.depuis.toLocaleDateString("fr-FR",
-        { day: "numeric", month: "long" })} à ${heureTxt(l.depuis.getHours())}` : ""}, le service ne répond pas`;
+      return `Météo-France ; vigilance non lue${l.depuis ? ` depuis le ${dateParis(l.depuis, { day: "numeric", month: "long" })} à ${heureTxt(heureParis(l.depuis))}` : ""}, le service ne répond pas`;
     })()],
     ["Climat d'ici", "réanalyse ERA5 de Copernicus, par Open-Meteo"],
     ["Air et pollens", "Copernicus, par Open-Meteo ; indice officiel d'Atmo France"],

@@ -1,7 +1,7 @@
 /* L'écran « À venir » : graphique, grandes lignes, journées, confiance. Découpé de src/vues.js le 2 octobre 2026,
    docs/plan-decoupage-vues.md. */
 
-import { nombreFr, jourCourt, esc } from "../horloge.js";
+import { nombreFr, jourCourt, esc, heureParis } from "../horloge.js";
 import * as P from "../previsions.js";
 import { ico, icoTemps, icoCiel, tempsDe, couleurT } from "../icones.js";
 import { moments, TRANCHES } from "../ecritures.js";
@@ -161,7 +161,7 @@ export function vueSemaine() {
 
   const maintenant = P.serieHoraire()?.t?.[0] ?? null;
   const pluie = modePluie();
-  const heureCourante = new Date().getHours();
+  const heureCourante = heureParis();
   const jours = [];
 
   for (let k = debut; k < fin; k++) {

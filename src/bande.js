@@ -15,7 +15,7 @@
    températures dès l'écriture, sans mesurer la page après coup. */
 
 import { icoCiel, icoTemps, ico, tempsDe } from "./icones.js";
-import { esc, nombreFr, heureMinute } from "./horloge.js";
+import { esc, nombreFr, heureMinute, debutHeure } from "./horloge.js";
 import * as Astres from "./astres.js";
 import { plagesDe, SEUIL_LAME, SEUIL_RAFALE } from "./previsions.js";
 import { flecheSVG } from "./fleche.js";
@@ -123,8 +123,7 @@ export const toutesLesHeures = () =>
 export function bandeHoraire(s, g, maintenant = new Date(), dits = []) {
   if (!s) return "";
   const n = Math.min(HEURES, s.n);
-  const depart = new Date(maintenant);
-  depart.setMinutes(0, 0, 0);
+  const depart = debutHeure(maintenant);
   const soleil = soleilDansBande(s, g, depart, n);
 
   /* Les colonnes, dans l'ordre : chaque heure, suivie du lever ou du coucher

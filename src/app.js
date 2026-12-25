@@ -9,7 +9,7 @@
    couches, navigation par barre d'onglets, contenu posé sur le fond, feuilles
    pour les actions temporaires. */
 
-import { nombreFr, esc, heureJour, enumerer, cleHeure, cleJour, heureMinute } from "./horloge.js";
+import { nombreFr, esc, heureJour, enumerer, cleHeure, cleJour, heureMinute, heureParis, debutHeure, dateParis, instantParis } from "./horloge.js";
 import { surveiller } from "./typo.js";
 import { surveillerAides } from "./aide.js";
 import * as P from "./previsions.js";
@@ -336,7 +336,7 @@ function panneauVigilance() {
      deux est en main, la minute exacte reste dans la feuille. Sans elle, un
      panneau ouvert le matin ne se distinguait pas d'un panneau de la veille. */
   const bulletin = v.maj
-    ? `bulletin de ${heureJour(new Date(new Date(v.maj).setMinutes(0, 0, 0)))}` : "";
+    ? `bulletin de ${heureJour(debutHeure(v.maj))}` : "";
 
   /* Les faits d'horloge tiennent leur propre ligne, sous la conduite. Écrits à
      la suite du département, ils faisaient une phrase de quatre membres qui
@@ -599,8 +599,7 @@ function ecranAccueil() {
   const pluieHeure = pluieDeLHeure();
   const s = avecPluieDeLHeure(P.serieHoraire(), pluieHeure);
 
-  const jour = new Date().toLocaleDateString("fr-FR",
-    { weekday: "long", day: "numeric", month: "long" });
+  const jour = dateParis(new Date(), { weekday: "long", day: "numeric", month: "long" });
 
   /* La réponse du matin se calcule sur l'horizon, non sur la fenêtre de vingt-
      quatre heures : elle porte sur ce qui reste de la journée civile, et la
@@ -735,7 +734,7 @@ function ecranAccueil() {
        blocs de phrases et la table ne se répètent pas : l'une montre tout,
        les autres ne retiennent que ce qui sort de l'ordinaire. */
     const cejour = d.time[i];
-    const restant = 24 - new Date().getHours();
+    const restant = 24 - heureParis();
     const sJour = P.serieHoraire(0, restant, 1);
     const sDemain = P.serieHoraire(restant, 24, 12);
 
@@ -749,7 +748,7 @@ function ecranAccueil() {
        13 octobre 2026 : dans la porte de l'air pour aujourd'hui, et dans les
        conseils de demain seulement s'il s'agit d'un autre pollen que celui de
        la porte. */
-    const polPorte = Air.enSaison(Air.alignerSur(P.serieHoraire(0, 24 - new Date().getHours(), 1)) || {})
+    const polPorte = Air.enSaison(Air.alignerSur(P.serieHoraire(0, 24 - heureParis(), 1)) || {})
       .filter(p => Reglages.pollenSuivi(p.cle))[0] || null;
     const lJour = (sJour
       ? conseils(sJour, { evenement: prochainAstre(), aujourdhui: cejour,
@@ -1055,7 +1054,7 @@ function ecranAccueil() {
       /* La vigilance que le service ne rend plus, audit, constat 2.6 : une ligne
          discrète, près de la source, décision de Jérôme. */
       + (lecture.muette && Reglages.departementDu(g) ? `<p class="pied pied-vig">Vigilance Météo-France non lue`
-        + (lecture.depuis ? ` depuis le ${esc(lecture.depuis.toLocaleDateString("fr-FR", { day: "numeric", month: "long" }))} `
+        + (lecture.depuis ? ` depuis le ${esc(dateParis(lecture.depuis, { day: "numeric", month: "long" }))} `
           + `à ${esc(heureJour(lecture.depuis))}` : "")
         + ` : le service ne répond pas.</p>` : "")
       /* La clé de Météo-France qui arrive à expiration, version 187 : un mois
@@ -1063,7 +1062,7 @@ function ecranAccueil() {
       + (() => {
         const fin = Reglages.expirationCle();
         if (!fin || fin - Date.now() > Reglages.RAPPEL_CLE) return "";
-        const jour = new Date(fin).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
+        const jour = dateParis(new Date(fin), { day: "numeric", month: "long" });
         return `<p class="pied pied-cle">${fin < Date.now() ? `La clé de Météo-France a expiré le ${esc(jour)}`
           : `La clé de Météo-France expire le ${esc(jour)}`} : à renouveler sur le portail, puis dans les réglages.</p>`;
       })()
@@ -1356,7 +1355,7 @@ function infosPortes(g) {
   /* L'air de l'heure en cours et les pollens d'ici minuit, alignés sur la
      série comme la feuille de l'air, 3 octobre 2026 : la charge brute
      commence à minuit, et la porte lisait l'indice de minuit. */
-  const air = Air.alignerSur(P.serieHoraire(0, 24 - new Date().getHours(), 1));
+  const air = Air.alignerSur(P.serieHoraire(0, 24 - heureParis(), 1));
   if (Number.isFinite(air?.aqi?.[0])) {
     const n = Air.niveauDe(air.aqi[0]);
     /* Le profil d'allergies décide aussi de la porte, version 202. */
@@ -2270,9 +2269,7 @@ function ouvrirJour(jour) {
   /* Le ruban compte ses heures depuis le début de l'heure en cours : l'écart se
      mesure depuis lui. Mesuré depuis l'instant présent et arrondi, il ouvrait
      la fenêtre à 23 h la veille. */
-  const debutHeure = new Date();
-  debutHeure.setMinutes(0, 0, 0);
-  const h = Math.round((new Date(`${jour}T00:00`) - debutHeure) / 3600000);
+  const h = Math.round((instantParis(`${jour}T00:00`) - debutHeure()) / 3600000);
   const cible = Math.max(0, Math.min(sr.n - 1, sr.ici + h));
   Ruban.poserJour(cible);
   rendre();

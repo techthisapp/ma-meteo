@@ -93,7 +93,7 @@ export function etatNappe(mesures) {
 /* Le piézomètre le plus proche : quinze ans de mesures au moins, une mesure
    de moins de vingt jours. Un cadre de cinquante kilomètres, puis de cent. */
 export function choisirPiezo(stations, g, aujourdhui) {
-  const d0 = new Date(`${aujourdhui}T12:00`);
+  const d0 = new Date(`${aujourdhui}T12:00Z`);
   const limite = new Date(d0); limite.setFullYear(d0.getFullYear() - 15);
   const recent = new Date(d0); recent.setDate(d0.getDate() - 20);
   const iso = x => x.toISOString().slice(0, 10);
@@ -304,7 +304,7 @@ export function bilanEtiage(obs, g) {
 }
 
 const cadre = (g, dlo = 0.45, dla = 0.3) => `${(g.lon - dlo).toFixed(3)},${(g.lat - dla).toFixed(3)},${(g.lon + dlo).toFixed(3)},${(g.lat + dla).toFixed(3)}`;
-const ilYa = (jour, n) => { const d = new Date(`${jour}T12:00`); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10); };
+const ilYa = (jour, n) => { const d = new Date(`${jour}T12:00Z`); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };
 
 export async function lireEtiage(g, aujourdhui, fetcheur = chercherEn(40000)) {
   const r = await avecDelai(fetcheur, `${ONDE}?bbox=${cadre(g)}&date_observation_min=${ilYa(aujourdhui, 45)}&size=500`

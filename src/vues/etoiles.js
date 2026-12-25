@@ -1,7 +1,7 @@
 /* La voûte étoilée et l'écran « Le ciel », qui réunit le Soleil, la Lune et les étoiles. Découpé de src/vues.js le 2 octobre 2026,
    docs/plan-decoupage-vues.md. */
 
-import { esc, cleHeure } from "../horloge.js";
+import { esc, cleHeure, cleJour, instantParis } from "../horloge.js";
 import * as Voute from "../voute.js";
 import * as P from "../previsions.js";
 import * as Reglages from "../reglages.js";
@@ -159,7 +159,7 @@ export function cielDeLaNuit(nuit, charge) {
   if (!nuit || !h?.time || !h.cloud_cover) return null;
   const heures = [];
   h.time.forEach((t, i) => {
-    const d = new Date(t);
+    const d = new Date(instantParis(t));
     if (d >= nuit.debut && d < nuit.fin && Number.isFinite(h.cloud_cover[i])) {
       heures.push({ d, degage: h.cloud_cover[i] <= P.SEUIL_DEGAGE });
     }
@@ -215,8 +215,8 @@ export const ESSAIMS = [
 ];
 
 export function prochainEssaim(maintenant) {
-  const an = maintenant.getFullYear();
-  const jour = new Date(an, maintenant.getMonth(), maintenant.getDate());
+  const jour = new Date(`${cleJour(maintenant)}T00:00`);
+  const an = jour.getFullYear();
   for (const k of [0, 1]) {
     for (const [m, d, nom, taux] of ESSAIMS) {
       const date = new Date(an + k, m - 1, d);

@@ -939,7 +939,7 @@ const signatures = new WeakMap();
 function etatPour(cv, p) {
   const derriere = Boolean(cv.parentElement?.querySelector(".ci-astre.derriere #ciFeu"));
   /* La minute compte : les étages de nuages glissent vers l'heure suivante. */
-  const minute = new Date().getMinutes();
+  const minute = Math.floor(Date.now() / 60000) % 60;
   const sig = Object.values(cv.dataset).join("|") + derriere + minute;
   if (signatures.get(cv) === sig) return;
   signatures.set(cv, sig);

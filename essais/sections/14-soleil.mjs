@@ -10,6 +10,14 @@ export default async T => {
   await pg.waitForTimeout(600);
   const soleilTxt = await txt("#ecran");
   ok("la durée du jour est écrite", /\d+ h \d\d/.test(soleilTxt));
+  /* La minute s'arrondit sur la durée entière : 13 h 59 min 45 s s'écrivait
+     « 13 h 60 », parce que la minute était arrondie après le retrait des heures. */
+  const durees = await pg.evaluate(async () => {
+    const { hhmm } = await import("/src/horloge.js");
+    return [50385, 50400, 50369, 3599, 0].map(hhmm).join(" ; ");
+  });
+  ok("une durée proche de l'heure pleine passe à l'heure suivante",
+    durees === "14 h 00 ; 14 h 00 ; 13 h 59 ; 1 h 00 ; 0 h 00", durees);
   ok("le midi solaire est écrit", /Midi solaire/.test(soleilTxt));
   ok("le midi solaire porte la hauteur maximale",
     /Midi solaire[\s\S]{0,40}\d+° de hauteur/.test(soleilTxt), soleilTxt.slice(0, 120));

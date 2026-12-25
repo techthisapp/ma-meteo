@@ -1,7 +1,7 @@
 /* Le ciel de l'accueil, le Soleil et la Lune : bandeaux, trajectoires, ruban de la lumière, nuits. Découpé de src/vues.js le 2 octobre 2026,
    docs/plan-decoupage-vues.md. */
 
-import { nombreFr, hhmm, jourLong, esc } from "../horloge.js";
+import { nombreFr, hhmm, jourLong, esc, minuitParis, instantParis, dateParis } from "../horloge.js";
 import * as P from "../previsions.js";
 import * as Reglages from "../reglages.js";
 import * as Astres from "../astres.js";
@@ -176,7 +176,7 @@ const corpsLune = (c, ph, pl, maintenant, g) =>
 
 function bandeauCiel(g, maintenant, meridien) {
   const p = Astres.position("soleil", maintenant, g.lat, g.lon);
-  const minuit = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate());
+  const minuit = minuitParis(maintenant);
   const minutes = (maintenant - minuit) / 60000;
   const montant = meridien ? maintenant < meridien : minutes < 720;
   const c = cielDe(p.hauteur, montant);
@@ -200,7 +200,7 @@ function bandeauCiel(g, maintenant, meridien) {
 function bandeauLune(g, maintenant, phase) {
   const ps = Astres.position("soleil", maintenant, g.lat, g.lon);
   const pl = Astres.position("lune", maintenant, g.lat, g.lon);
-  const minuit = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate());
+  const minuit = minuitParis(maintenant);
   const minutes = (maintenant - minuit) / 60000;
   const c = cielDe(ps.hauteur, minutes < 720);
 
@@ -227,7 +227,7 @@ export const SEUIL_TEXTE = 45;
 export function bandeauAccueil(g, maintenant, p, vent) {
   const ps = Astres.position("soleil", maintenant, g.lat, g.lon);
   const pl = Astres.position("lune", maintenant, g.lat, g.lon);
-  const minuit = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate());
+  const minuit = minuitParis(maintenant);
   const minutes = (maintenant - minuit) / 60000;
   const c = cielDe(ps.hauteur, minutes < 720);
   const voile = Temps.voileDe(p);
@@ -433,8 +433,8 @@ export function vueSoleil() {
   }
 
   const d = c.daily;
-  const lever = new Date(d.sunrise[i]).getTime();
-  const coucher = new Date(d.sunset[i]).getTime();
+  const lever = instantParis(d.sunrise[i]);
+  const coucher = instantParis(d.sunset[i]);
   const maintenant = new Date();
   const duree = d.daylight_duration[i];
   const veille = i > 0 ? d.daylight_duration[i - 1] : duree;
@@ -447,7 +447,7 @@ export function vueSoleil() {
   const cr = Astres.crepuscules(maintenant, g.lat, g.lon);
   const courbe = Astres.courbe("soleil", maintenant, g.lat, g.lon, 5);
 
-  const minuit = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate());
+  const minuit = minuitParis(maintenant);
   const enMinutes = ms => (ms - minuit.getTime()) / 60000;
   const minutes = enMinutes(maintenant.getTime());
 
@@ -608,7 +608,7 @@ export function vueLune() {
   const courbe = Astres.courbe("lune", maintenant, g.lat, g.lon, 10);
   const fond = Astres.courbe("soleil", maintenant, g.lat, g.lon, 10);
 
-  const minuit = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate());
+  const minuit = minuitParis(maintenant);
   const enMinutes = ms => (ms - minuit.getTime()) / 60000;
   const minutes = enMinutes(maintenant.getTime());
 
@@ -639,7 +639,7 @@ export function vueLune() {
 
   let prochain = trier(e).find(([x]) => x > maintenant) || null;
   if (!prochain) {
-    const lendemain = new Date(minuit.getFullYear(), minuit.getMonth(), minuit.getDate() + 1);
+    const lendemain = minuitParis(maintenant, 1);
     const p2 = trier(Astres.evenements("lune", lendemain, g.lat, g.lon))[0];
     if (p2) prochain = [p2[0], `${p2[1]}, demain`];
   }
@@ -678,7 +678,7 @@ export function vueLune() {
     const eclairee = /Nouvelle/.test(x.nom) ? 0 : /Pleine/.test(x.nom) ? 1 : 0.5;
     const court = x.nom.replace("Nouvelle lune", "Nouvelle").replace("Pleine lune", "Pleine")
       .replace("Premier quartier", "1<sup>er</sup> quartier").replace("Dernier quartier", "Dern. quartier");
-    const quand = x.date.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+    const quand = dateParis(x.date, { day: "numeric", month: "short" });
     /* Le délai autant que la date : « 20 août » ne dit pas si c'est dans deux
        jours ou dans trois semaines. Le jour même se dit, il ne se compte pas. */
     const jours = Math.round((x.date - maintenant) / 86400000);

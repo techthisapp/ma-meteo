@@ -13,6 +13,8 @@
    Repères de temps : tout est mené en temps universel à l'intérieur, les bornes
    de journée sont prises en heure locale par l'appelant. */
 
+import { minuitParis } from "./horloge.js";
+
 const RAD = Math.PI / 180;
 const sin = a => Math.sin(a * RAD);
 const cos = a => Math.cos(a * RAD);
@@ -233,13 +235,11 @@ const positionDe = (corps, jj) =>
     : PLANETES[corps] ? planete(corps, enTT(jj))
     : soleil(enTT(jj)));
 
-/* Bornes d'une journée locale, en jours juliens. La journée fait 23, 24 ou 25
+/* Bornes d'une journée de Paris, en jours juliens. La journée fait 23, 24 ou 25
    heures selon le changement d'heure : elle se prend par les dates, non par une
    durée supposée. */
 function borneJour(date) {
-  const debut = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  const fin = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
-  return [jourJulien(debut), jourJulien(fin)];
+  return [jourJulien(minuitParis(date)), jourJulien(minuitParis(date, 1))];
 }
 
 /* Hauteur et azimut d'un corps à un instant donné. C'est ce que demande le

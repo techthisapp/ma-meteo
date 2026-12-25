@@ -8,7 +8,7 @@
    Le silence est l'état par défaut. Une journée sèche ne produit ni jeton, ni
    proposition d'agenda. */
 
-import { heureTxt, heureDecimaleParis } from "./horloge.js";
+import { heureTxt, heureDecimaleParis, cleJour, heureParis } from "./horloge.js";
 import { SEUILS } from "./conseils.js";
 import { SEUIL_LAME } from "./previsions.js";
 
@@ -61,9 +61,6 @@ export const OBJETS = {
   capuche: ["Capuche", "capuche"],
 };
 
-const cleJour = d => `${d.getFullYear()}-`
-  + `${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-
 /* Les salves de pluie d'une période : les suites d'heures consécutives au delà
    du seuil de gêne. Une averse de quatorze heures et une autre de dix-neuf
    heures sont deux salves, et les fondre en une seule ferait annoncer cinq
@@ -112,7 +109,7 @@ function salvesDe(serie, jour, h0, h1, hMin) {
 export function periodesPluvieuses(serie, alertes, maintenant = new Date()) {
   if (!serie || !Array.isArray(serie.jour)) return [];
   const aujourdhui = cleJour(maintenant);
-  const hCourante = maintenant.getHours();
+  const hCourante = heureParis(maintenant);
   const decoupe = periodes(alertes);
   const out = [];
 
@@ -234,7 +231,7 @@ const DUREE = 0.5;
 /* L'heure à laquelle le rappel se pose. L'instant d'alerte tant qu'il est
    devant soi, le début de la pluie sinon. */
 export function departDe(p, maintenant = new Date()) {
-  const h = maintenant.getHours() + maintenant.getMinutes() / 60;
+  const h = heureDecimaleParis(maintenant).h;
   return (p.jour > cleJour(maintenant) || p.alerte > h) ? p.alerte : p.h0;
 }
 

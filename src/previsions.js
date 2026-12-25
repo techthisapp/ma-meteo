@@ -8,7 +8,7 @@
 
    Rien de ce qui est au-dessus de ce module ne sait qu'il existe deux modèles. */
 
-import { cleJour, cleHeure, heureCle, recaler, heuresDeParis, chercher, attendre } from "./horloge.js";
+import { cleJour, cleHeure, heureCle, recaler, heuresDeParis, heureParis, poseeParis, chercher, attendre } from "./horloge.js";
 
 const CACHE = "mameteo.previsions.v1";
 const TTL = 3600 * 1000;
@@ -771,9 +771,8 @@ export function ecartVeille() {
   const h = charge?.hourly;
   const i = iHeure();
   if (i < 0 || !Array.isArray(h?.temperature_2m)) return null;
-  const veille = new Date();
-  veille.setDate(veille.getDate() - 1);
-  const j = h.time.indexOf(cleHeure(veille));
+  // La même heure de Paris la veille, changement d'heure compris.
+  const j = h.time.indexOf(cleHeure(poseeParis(new Date(), heureParis(), -1)));
   if (j < 0) return null;
   const t = h.temperature_2m[i], hier = h.temperature_2m[j];
   if (t === null || t === undefined || hier === null || hier === undefined) return null;
