@@ -106,7 +106,7 @@ installe Playwright 1.63.0, puis `npx playwright install chromium`.
 | `bash essais/epreuve-bande.sh <n>` | Une erreur volontaire : le script introduit l'erreur numéro n dans une copie, ne passe que la section qui porte le contrôle attendu, et vérifie qu'il échoue. Verdicts possibles : vue, non vue, non appliquée, ou épreuve interrompue |
 
 Les erreurs volontaires sont numérotées dans `essais/epreuve-bande.sh` ; la
-dernière porte le numéro 660 ; les numéros 536, 538, 543, 544 et 547 à 549, qui visaient la morphose de l'en-tête retirée en version 223, sont retirés, comme 70 et 283, qui visaient la pile des voies retirée en version 232. Tout contrôle nouveau a son erreur volontaire, et
+dernière porte le numéro 661 ; les numéros 536, 538, 543, 544 et 547 à 549, qui visaient la morphose de l'en-tête retirée en version 223, sont retirés, comme 70 et 283, qui visaient la pile des voies retirée en version 232. Tout contrôle nouveau a son erreur volontaire, et
 une erreur volontaire éprouvée pendant que son contrôle échoue déjà sur le bon
 code doit être repassée.
 
