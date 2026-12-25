@@ -1973,6 +1973,12 @@ case "$N" in
   654) # « Demain » reprend son ancienne écriture.
      perl -0pi -e 's/h2:not\(\.titre-lu\)\{/h2.jamais{/' styles.css
      ATTENDU="« Jusqu'à minuit » et « Demain » ont la même écriture" ;;
+  656) # L'agent de service efface de nouveau les copies des autres applications.
+     perl -0pi -e 's/k\.startsWith\(PREFIXE\) && k !== VERSION/k !== VERSION/' sw.js
+     ATTENDU="une nouvelle version efface les anciennes copies de Ma météo et laisse celles des autres applications" ;;
+  657) # Les copies des versions passées ne s'effacent plus.
+     perl -0pi -e 's/k\.startsWith\(PREFIXE\) && k !== VERSION/false/' sw.js
+     ATTENDU="une nouvelle version efface les anciennes copies de Ma météo et laisse celles des autres applications" ;;
   *) echo "faute inconnue : $N"; exit 2 ;;
 esac
 

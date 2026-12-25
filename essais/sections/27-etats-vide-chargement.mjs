@@ -206,6 +206,13 @@ export default async T => {
     locale: "fr-FR", timezoneId: "Europe/Paris", isMobile: true, hasTouch: true,
   });
   const pgCoque = await ctxCoque.newPage();
+  /* Deux copies posées avant l'installation, depuis un fichier qui n'enregistre
+     pas l'agent : celle d'une autre application de la même adresse, et celle
+     d'une version passée de Ma météo. Revue de sécurité du 25 décembre 2026. */
+  await pgCoque.goto(`${RACINE_HTTP}manifest.webmanifest`);
+  await pgCoque.evaluate(async () => {
+    for (const nom of ["autre-application-v1", "ma-meteo-v1"]) await (await caches.open(nom)).put("/temoin", new Response("copie"));
+  });
   await ouvrirPage(pgCoque);
   await pgCoque.evaluate(() => navigator.serviceWorker.ready);
   await pgCoque.reload();
@@ -217,12 +224,16 @@ export default async T => {
     controle: !!navigator.serviceWorker.controller,
     ecran: !!document.getElementById("ecran"),
     absent: await fetch("./src/absent.js").then(r => `${r.status} ${(r.headers.get("content-type") || "").split(";")[0]}`, () => "échec"),
+    copies: await caches.keys(),
     parametres: (await Promise.all((await caches.keys()).map(async k => (await (await caches.open(k)).keys())
       .filter(r => new URL(r.url).search).length))).reduce((a, n) => a + n, 0),
   }));
   ok("hors connexion, l'application se recharge et seule une navigation reçoit la page en secours",
     coqueDit.controle && coqueDit.ecran && coqueDit.absent === "échec", JSON.stringify(coqueDit));
   ok("une adresse à paramètres n'entre pas dans la copie hors ligne", coqueDit.parametres === 0, JSON.stringify(coqueDit));
+  ok("une nouvelle version efface les anciennes copies de Ma météo et laisse celles des autres applications",
+    coqueDit.copies.includes("autre-application-v1") && !coqueDit.copies.includes("ma-meteo-v1")
+      && coqueDit.copies.filter(k => k.startsWith("ma-meteo-")).length === 1, JSON.stringify(coqueDit.copies));
   await ctxCoque.close();
 
   /* Audit du 1er octobre 2026, lot C, la confidentialité. */
