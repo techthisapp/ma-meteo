@@ -21,7 +21,7 @@
    gel, la chaleur et le vent, si bien que le bandeau pouvait se taire sur un gel
    que la section annonçait, sur le même écran. */
 
-import { nombreFr, heureTxt, esc } from "./horloge.js";
+import { nombreFr, heureTxt, heureParis, minuteParis, esc } from "./horloge.js";
 import { plagesDe, divergencePluie, SEUIL_LAME, SEUIL_RISQUE, SEUIL_COUVERT, SEUIL_RAFALE }
   from "./previsions.js";
 import { POLLENS, DEGRADE, niveauDe, etatPollen } from "./air.js";
@@ -338,7 +338,7 @@ export function conseils(s, g) {
     if (dh > 0 && dh <= SEUILS.astreProche) {
       dire(g.evenement.lever ? "lever" : "coucher", 1.8, Math.ceil(dh),
         `${g.evenement.lever ? "Lever" : "Coucher"} du soleil `
-        + `${heureTxt(g.evenement.date.getHours())} ${String(g.evenement.date.getMinutes())
+        + `${heureTxt(heureParis(g.evenement.date))} ${String(minuteParis(g.evenement.date))
           .padStart(2, "0")}.`);
     }
   }

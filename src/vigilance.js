@@ -20,7 +20,7 @@
    Si le service se tait, rien ne s'affiche. Une vigilance qu'on ne sait pas
    lire ne se remplace pas par un message d'erreur sur l'écran d'accueil. */
 
-import { lireGardee, ecrireGardee, chercher } from "./horloge.js";
+import { lireGardee, ecrireGardee, chercher, poseeParis } from "./horloge.js";
 
 const SERVICE = "https://webservice.meteofrance.com/v3/warning/full";
 /* Le jeton du service, non celui de la vigilance : il ouvre aussi la pluie dans
@@ -135,14 +135,8 @@ const PLANCHER = 5 * 60 * 1000;
 const GARDE_MUET = 15 * 60 * 1000;
 const gardes = new Map();
 
-/* Une borne de publication, en heure locale : `setHours` la pose sur le fuseau
-   de l'appareil, changement d'heure compris. */
-const posee = (t, h, j) => {
-  const d = new Date(t);
-  d.setDate(d.getDate() + j);
-  d.setHours(h, 0, 0, 0);
-  return d.getTime();
-};
+/* Une borne de publication, à l'heure de Paris, changement d'heure compris. */
+const posee = (t, h, j) => poseeParis(t, h, j).getTime();
 export function bornePrecedente(t) {
   for (let j = 0; j > -2; j--) {
     for (let i = HEURES_PUB.length - 1; i >= 0; i--) {

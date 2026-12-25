@@ -1,7 +1,7 @@
 /* Réglages, en stockage local. Commune courante, communes suivies, écriture
    retenue pour l'écran du temps. Ni compte, ni base, ni service dorsal. */
 
-import { chercher, departementDe } from "./horloge.js";
+import { chercher, departementDe, cleJour } from "./horloge.js";
 
 const CLE = "mameteo.reglages.v1";
 
@@ -518,10 +518,7 @@ const JETONS_GARDES = 3;
 export const jetonPris = cle => etat.jetonsPris.includes(cle);
 export function prendreJeton(cle) {
   if (!cle || etat.jetonsPris.includes(cle)) return;
-  const limite = new Date();
-  limite.setDate(limite.getDate() - JETONS_GARDES);
-  const seuil = `${limite.getFullYear()}-${String(limite.getMonth() + 1).padStart(2, "0")}`
-    + `-${String(limite.getDate()).padStart(2, "0")}`;
+  const seuil = cleJour(new Date(Date.now() - JETONS_GARDES * 86400000));
   const gardes = etat.jetonsPris.filter(x => String(x).slice(0, 10) >= seuil);
   poser({ jetonsPris: [...gardes, cle] });
 }

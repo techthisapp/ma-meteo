@@ -42,6 +42,27 @@ export function instantParis(t) {
   return x;
 }
 
+/* L'heure d'un instant à l'horloge de Paris, quel que soit le fuseau de
+   l'appareil, depuis la version 242. `getHours` lisait l'horloge du téléphone :
+   à Montréal, l'accueil habillait pour trois heures du matin quand il en était
+   neuf à Fain. Un `Date` est toujours un instant réel ; les heures écrites dans
+   les données le deviennent par `instantParis`. Seules les dates sans heure,
+   posées à midi, gardent le calendrier de l'appareil, qui rend le même jour. */
+const murParis = d => aParis(d).split(/[-T:]/).map(Number);
+export const heureParis = (d = new Date()) => murParis(d)[3];
+export const minuteParis = (d = new Date()) => murParis(d)[4];
+// Le début de l'heure en cours : le décalage de Paris est toujours d'heures entières.
+export const debutHeure = (d = new Date()) => new Date(Math.floor(new Date(d) / 3600000) * 3600000);
+// Une heure ronde du jour de Paris qui contient `d`, ou du k-ième jour suivant.
+export const poseeParis = (d, h = 0, k = 0) => {
+  const [a, m, j] = murParis(d);
+  const jour = new Date(Date.UTC(a, m - 1, j + k)).toISOString().slice(0, 10);
+  return new Date(instantParis(`${jour}T${deux(h)}:00`));
+};
+export const minuitParis = (d = new Date(), k = 0) => poseeParis(d, 0, k);
+// Un instant, dit par sa date de Paris.
+export const dateParis = (d, options) => d.toLocaleDateString("fr-FR", { ...options, timeZone: "Europe/Paris" });
+
 /* L'heure de la charge en mémoire. Le cache autorisait une relecture toutes les
    heures, rien ne la déclenchait : cette clé est ce que le retour au premier
    plan compare. */
@@ -68,7 +89,10 @@ export const heureTxt = h => `${deux(h)} h`;
    depuis le 3 octobre 2026, décision de Jérôme : la bande écrivait
    « 19:25 », les conseils « 19 h 25 », le parapluie « 07:30 ». Une heure
    ronde garde « 19 h ». */
-export const heureMinute = d => (d.getMinutes() ? `${deux(d.getHours())} h ${deux(d.getMinutes())}` : `${deux(d.getHours())} h`);
+export const heureMinute = d => {
+  const [, , , h, mn] = murParis(d);
+  return mn ? `${deux(h)} h ${deux(mn)}` : `${deux(h)} h`;
+};
 
 // Distance à vol d'oiseau entre deux points, en kilomètres.
 export const distanceKm = (la, lo, lb, ob) => {
@@ -193,13 +217,11 @@ export function heuresDeParis(date) {
    le jour, « jusqu'à 06 h » se lirait comme dans une heure. */
 export const heureJour = d => {
   const h = heureMinute(d);
-  const n = new Date();
-  const jours = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate())
-    - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 86400000);
+  const jours = Math.round((minuitParis(d) - minuitParis()) / 86400000);
   if (jours === 0) return h;
   if (jours === 1) return `demain ${h}`;
   if (jours === -1) return `hier ${h}`;
-  return `${d.toLocaleDateString("fr-FR", { weekday: "long" })} ${h}`;
+  return `${dateParis(d, { weekday: "long" })} ${h}`;
 };
 
 /* Département d'un code postal. Outre-mer sur trois chiffres. La Corse a deux

@@ -31,6 +31,7 @@
    se posent sous les foyers : 0,8 kilooctet pour deux jours, 10 pour un an. */
 
 import { tuilesVues } from "./radar.js";
+import { cleJour } from "./horloge.js";
 
 export const CARTE = "https://maps.effis.emergency.copernicus.eu/gwis";
 export const COUCHE = "viirs.hs";
@@ -69,11 +70,7 @@ export function bornes(t) {
   return [x0, y0, x1, y1].map(v => v.toFixed(1)).join(",");
 }
 
-export const jourDe = t => {
-  const d = new Date(t);
-  const p = n => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-};
+export const jourDe = t => cleJour(new Date(t));
 
 /* La plage de la période : du premier jour au jour même, bornes comprises. */
 export const plage = (fin = Date.now(), n = FENETRE) => `${jourDe(fin - (n - 1) * 86400000)}/${jourDe(fin)}`;

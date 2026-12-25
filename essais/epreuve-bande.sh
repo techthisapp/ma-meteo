@@ -941,7 +941,7 @@ case "$N" in
      perl -0pi -e 's/m\.raf >= SEUIL_RAFALE \?/m.raf >= 30 ?/' src/ecritures.js
      ATTENDU="un seul seuil de rafale" ;;
   304) # La porte de l'air relit l'indice de minuit.
-     perl -0pi -e 's/const air = Air\.alignerSur\(P\.serieHoraire\(0, 24 - new Date\(\)\.getHours\(\), 1\)\);/const air = Air.chargeCourante();/' src/app.js
+     perl -0pi -e 's/const air = Air\.alignerSur\(P\.serieHoraire\(0, 24 - heureParis\(\), 1\)\);/const air = Air.chargeCourante();/' src/app.js
      ATTENDU="la porte de l'air dit l'indice de l'heure en cours" ;;
   305) # Le graphique d'À venir relit les rafales quotidiennes.
      perl -0pi -e 's/raf: h && Number\.isFinite\(h\.raf\) \? h\.raf : dd\.wind_gusts_10m_max/raf: dd.wind_gusts_10m_max/' src/vues/avenir.js
@@ -953,7 +953,7 @@ case "$N" in
      perl -0pi -e 's/const s0 = pres \? P\.serieHoraire\(0, 1, 1\) : null;/const s0 = null;/' src/vues/carte-point.js
      ATTENDU="la bulle de la carte, au lieu affiché" ;;
   308) # L'heure à la minute reprend les deux points.
-     perl -0pi -e 's/export const heureMinute = d => \(d\.getMinutes\(\) \? `\$\{deux\(d\.getHours\(\)\)\} h \$\{deux\(d\.getMinutes\(\)\)\}`/export const heureMinute = d => (d.getMinutes() ? `\${deux(d.getHours())}:\${deux(d.getMinutes())}`/' src/horloge.js
+     perl -0pi -e 's/return mn \? `\$\{deux\(h\)\} h \$\{deux\(mn\)\}`/return mn ? `\${deux(h)}:\${deux(mn)}`/' src/horloge.js
      ATTENDU="aucune heure ne s'écrit plus avec deux points" ;;
   309) # Le tableau des heures reprend le trait.
      perl -0pi -e 's/\$\{deux\(x\.h0\)\} h à \$\{deux\(x\.h1\)\} h/\${deux(x.h0)}-\${deux(x.h1)} h/' src/ecritures.js
@@ -1976,6 +1976,15 @@ case "$N" in
   655) # La minute d'une durée s'arrondit après le retrait des heures.
      perl -0pi -e 's/const min = Math\.round\(s \/ 60\);\n  return `\$\{Math\.floor\(min \/ 60\)\} h \$\{deux\(min % 60\)\}`;/return `\${Math.floor(s \/ 3600)} h \${deux(Math.round((s % 3600) \/ 60))}`;/' src/horloge.js
      ATTENDU="une durée proche de l'heure pleine passe à l'heure suivante" ;;
+  658) # L'heure courante se lit à l'horloge du téléphone.
+     perl -0pi -e 's/export const heureParis = \(d = new Date\(\)\) => murParis\(d\)\[3\];/export const heureParis = (d = new Date()) => d.getHours();/' src/horloge.js
+     ATTENDU="un téléphone réglé à Montréal ou à Tokyo lit les mêmes écrans qu'à Paris" ;;
+  659) # Le lever du Soleil se lit au fuseau du téléphone.
+     perl -0pi -e 's/instantParis\(d\.sunrise\[i\]\)/new Date(d.sunrise[i]).getTime()/' src/vues/astres.js
+     ATTENDU="un téléphone réglé à Montréal ou à Tokyo lit les mêmes écrans qu'à Paris" ;;
+  660) # La publication de la vigilance suit l'horloge du téléphone.
+     perl -0pi -e 's/poseeParis\(t, h, j\)\.getTime\(\)/new Date(t).setHours(h + 24 * j, 0, 0, 0)/' src/vigilance.js
+     ATTENDU="les bornes de publication de la vigilance sont à l'heure de Paris" ;;
   *) echo "faute inconnue : $N"; exit 2 ;;
 esac
 

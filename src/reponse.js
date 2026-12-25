@@ -19,7 +19,7 @@
    Le silence est l'état par défaut. Une journée sans instruction à donner laisse
    le ciel nu. */
 
-import { heureTxt } from "./horloge.js";
+import { heureTxt, cleJour, heureParis } from "./horloge.js";
 import * as Ensemble from "./ensemble.js";
 import * as Activites from "./activites.js";
 import * as Parapluie from "./parapluie.js";
@@ -50,15 +50,12 @@ export const CONFIANCE_BASSE = 6;
 // personnes ; au delà, ce n'est plus un réglage mais une autre échelle.
 export const BIAIS_MAX = 3;
 
-const cleJour = d => `${d.getFullYear()}-`
-  + `${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-
 /* Les heures de la journée en cours qui restent à venir. Une instruction pour
    une heure passée n'a pas d'objet, et le matin sort de la fenêtre à mesure
    qu'il s'écoule. */
 function reste(serie, maintenant) {
   const jour = cleJour(maintenant);
-  const h0 = maintenant.getHours();
+  const h0 = heureParis(maintenant);
   const k = [];
   for (let i = 0; i < serie.n; i++) {
     if (serie.jour[i] === jour && serie.heure[i] >= h0) k.push(i);

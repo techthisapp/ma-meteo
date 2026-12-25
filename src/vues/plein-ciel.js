@@ -21,7 +21,7 @@ import * as Feu from "../feu.js";
 import * as Relief from "../relief.js";
 import * as P from "../previsions.js";
 import * as Reglages from "../reglages.js";
-import { hhmm, esc, cleJour, heureMinute } from "../horloge.js";
+import { hhmm, esc, cleJour, heureMinute, instantParis, poseeParis, dateParis } from "../horloge.js";
 import { hm, versCardinal } from "./communs.js";
 
 /* La part du côté de la toile qu'occupe le rayon du disque, pour chaque
@@ -69,8 +69,8 @@ export function infosSoleil(maintenant, g) {
   const c = P.chargeCourante();
   const i = P.iJour();
   const d = c && c.daily;
-  const lever = d && i >= 0 && d.sunrise ? new Date(d.sunrise[i]) : e.lever;
-  const coucher = d && i >= 0 && d.sunset ? new Date(d.sunset[i]) : e.coucher;
+  const lever = d && i >= 0 && d.sunrise ? new Date(instantParis(d.sunrise[i])) : e.lever;
+  const coucher = d && i >= 0 && d.sunset ? new Date(instantParis(d.sunset[i])) : e.coucher;
   const jour = d && i >= 0 && d.daylight_duration ? d.daylight_duration[i] : e.duree;
   const veille = d && i > 0 && d.daylight_duration ? d.daylight_duration[i - 1] : jour;
   const delta = jour !== null && veille !== null ? Math.round((jour - veille) / 60) : 0;
@@ -124,7 +124,7 @@ export function infosSoleil(maintenant, g) {
    suit. Les heures de la Lune reculent d'environ cinquante minutes par jour :
    un passage commence souvent un jour et finit le lendemain. */
 export function passageLune(maintenant, g) {
-  const jour = k => new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate() + k, 12);
+  const jour = k => poseeParis(maintenant, 12, k);
   const ev = [-1, 0, 1, 2].map(k => Astres.evenements("lune", jour(k), g.lat, g.lon));
   const leves = ev.map(e => e.lever).filter(Boolean).sort((a, b) => a - b);
   const couches = ev.map(e => e.coucher).filter(Boolean).sort((a, b) => a - b);
@@ -148,7 +148,7 @@ export function infosLune(maintenant, g) {
     const n = Math.round((x - maintenant) / 86400000);
     return n <= 0 ? "aujourd'hui" : n === 1 ? "demain" : `dans ${n} j`;
   };
-  const date = x => x.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+  const date = x => dateParis(x, { day: "numeric", month: "short" });
 
   const phrase = !pas.lever || !pas.coucher ? ""
     : t < pas.lever ? `Lever dans ${duree(pas.lever - t)}`

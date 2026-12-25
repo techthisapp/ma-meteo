@@ -1,7 +1,7 @@
 /* « Mes lieux » et l'ajout d'un lieu : liste, glissement, ordre, recherche. Découpé de src/vues.js le 2 octobre 2026,
    docs/plan-decoupage-vues.md. */
 
-import { esc } from "../horloge.js";
+import { esc, minuitParis } from "../horloge.js";
 import * as P from "../previsions.js";
 import { ico, icoCiel } from "../icones.js";
 import * as Reglages from "../reglages.js";
@@ -29,7 +29,7 @@ import { aide } from "./communs.js";
 function fondLieu(l, a) {
   const maintenant = new Date();
   const p = Astres.position("soleil", maintenant, l.lat, l.lon);
-  const minuit = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate());
+  const minuit = minuitParis(maintenant);
   const c = cielDe(p.hauteur, (maintenant - minuit) / 60000 < 720);
   return Temps.fond(c, Temps.depuis(a ? a.code : 0, null, null));
 }
